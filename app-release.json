@@ -4,8 +4,20 @@
     "name": "KVideo",
     "branch": "main"
   },
-  "currentVersion": "202611271845",
+  "currentVersion": "202612022300",
   "releases": [
+    {
+      "version": "202612022300",
+      "publishedAt": "2026-12-02",
+      "title": "iOS 网页全屏与部署精简",
+      "notes": [
+        "iPhone 上点击全屏改为网页容器全屏，不再进入系统原生播放器。",
+        "去除全屏强制横屏和顶部对齐，视频保持当前方向并垂直居中；全屏顶部显示片名与时间。",
+        "播放器上方新增片名显示。",
+        "移除 Vercel / Cloudflare Pages 部署适配与合规模式，仅保留 Docker / 自有服务器部署。",
+        "升级应用与验证依赖。"
+      ]
+    },
     {
       "version": "202611271845",
       "publishedAt": "2026-11-27",
