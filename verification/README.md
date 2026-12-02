@@ -66,14 +66,14 @@ Useful options:
 ./verification/run --offline
 ./verification/run --audit-github
 ./verification/run --candidate
-./verification/run --reference-url https://kvideo.pages.dev
+./verification/run --reference-url https://your-kvideo-server.example.com
 ./verification/run --keep-server
 ./verification/run --max-actions 10000 --max-action-depth 10
 ```
 
 `--candidate` is used by pre-merge/push CI. It runs the full candidate checks
 but explicitly skips only the post-publication convergence check, because an
-unpublished commit cannot already equal GitHub main, Cloudflare, and Docker.
+unpublished commit cannot already equal GitHub main and Docker.
 After release, run the default command without this flag; public consistency is
 then mandatory.
 

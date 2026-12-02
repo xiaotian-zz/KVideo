@@ -12,11 +12,6 @@ test('action caps skip only quick runs and fail complete runs', () => {
   assert.equal(actionCoverageStatus({ quick: false, cappedRoutes: ['desktop:/settings'], emptyRoutes: [] }), 'FAIL');
 });
 
-test('Next production build runs after the Cloudflare adapter build', () => {
-  const source = fs.readFileSync(new URL('../../src/checks/static-tools.mjs', import.meta.url), 'utf8');
-  assert.ok(source.indexOf("'cloudflare-pages-build'") < source.indexOf("'next-build'"));
-});
-
 test('action path replay verifies every expected state transition', () => {
   const source = fs.readFileSync(new URL('../../src/checks/ui-action-replay.mjs', import.meta.url), 'utf8');
   assert.match(source, /waitForTransition\(page, before\.snapshot\.hash\)/);

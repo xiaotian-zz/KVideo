@@ -114,7 +114,7 @@ function createUpstashStore(url: string, token: string): KeyValueStore {
  *
  * KVROCKS_URL / REDIS_URL (native Redis protocol, Node runtime) takes precedence,
  * which matches LunaTV's Docker deployment (app container + Kvrocks).
- * Upstash REST stays supported for Cloudflare / serverless deployments.
+ * Upstash REST stays supported for serverless / HTTP-only Redis deployments.
  *
  * Returns null when neither is configured, which callers should treat as
  * "server-side storage unavailable" rather than as a request failure.

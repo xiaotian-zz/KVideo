@@ -80,7 +80,7 @@ export function shouldUseSecureSessionCookie(request?: SessionCookieProtocolRequ
   return request.nextUrl.protocol === 'https:';
 }
 
-// Cloudflare Workers rejects PBKDF2 iteration counts above 100,000.
+// 保持 100,000 次迭代以兼容既有账户的密码哈希。
 const PBKDF2_ITERATIONS = 100_000;
 const PBKDF2_KEY_BYTES = 32;
 const SESSION_TOKEN_VERSION = 'v1';

@@ -32,7 +32,7 @@ export function getConfig(argv) {
     auditGithub: args.includes('--audit-github'),
     candidate: args.includes('--candidate'),
     keepServer: args.includes('--keep-server'),
-    referenceUrl: valueAfter(args, '--reference-url') || 'https://kvideo.pages.dev',
+    referenceUrl: valueAfter(args, '--reference-url') || null,
     localUrl: valueAfter(args, '--base-url') || 'http://127.0.0.1:34173',
     fixtureUrl: 'http://127.0.0.1:34174',
     containerUrl: 'http://127.0.0.1:34175',

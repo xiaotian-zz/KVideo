@@ -19,7 +19,7 @@ function evaluate(headers, remote) {
 export async function checkSecurityHeaders(ctx) {
   if (!ctx.state.appReady) return;
   const local = await request(ctx.config.localUrl);
-  const remote = ctx.config.offline ? null : await request(ctx.config.referenceUrl);
+  const remote = !ctx.config.offline && ctx.config.referenceUrl ? await request(ctx.config.referenceUrl) : null;
   const localEval = evaluate(local.headers, false);
   const remoteEval = remote ? evaluate(remote.headers, true) : null;
   const assets = await Promise.all(['/manifest.json', '/sw.js', '/icon.png'].map(async (route) => ({ route, response: await request(`${ctx.config.localUrl}${route}`) })));
@@ -30,7 +30,7 @@ export async function checkSecurityHeaders(ctx) {
     status: localEval.missing.length || remoteEval?.missing.length ? 'FAIL' : 'PASS', severity: 'high', expected: 'nosniff, referrer, framing, permissions, CSP, HSTS remotely, no powered-by',
     actual: JSON.stringify({ localMissing: localEval.missing, remoteMissing: remoteEval?.missing || [] }),
     reason: localEval.missing.length || remoteEval?.missing.length ? 'One or more standard browser defenses are absent.' : 'Both surfaces provide the configured defense-in-depth headers.',
-    evidence: [target], remediation: 'Define headers in Next.js/self-hosted responses and Cloudflare configuration; use a restrictive CSP tested against required scripts.',
+    evidence: [target], remediation: 'Define headers in Next.js responses or the self-hosted reverse proxy; use a restrictive CSP tested against required scripts.',
   });
   const assetFailures = assets.filter((item) => item.response.status !== 200);
   finding(ctx, {

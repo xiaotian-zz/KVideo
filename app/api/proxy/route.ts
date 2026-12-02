@@ -3,10 +3,7 @@ import { processM3u8Content } from '@/lib/utils/proxy-utils';
 import { fetchWithRetry } from '@/lib/utils/fetch-with-retry';
 import { getRuntimeFeatures } from '@/lib/server/runtime-features';
 
-export const runtime = 'edge';
-
-// Disable SSL verification for video sources with invalid certificates
-// Note: This is not supported in Cloudflare Workers/Edge Runtime.
+// SSL verification is intentionally left enabled for proxied video sources.
 // process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
 export async function GET(request: NextRequest) {

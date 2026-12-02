@@ -284,14 +284,9 @@
 
 ### 配置示例：
 
-**Vercel 部署：**
-在 Vercel 项目设置中添加环境变量：
+**Docker / 自有服务器部署：**
+在 `.env` 或 `docker-compose.yml` 环境中添加变量：
 
-- 变量名：`NEXT_PUBLIC_SITE_NAME`
-- 变量值：`我的视频平台`
-
-**Cloudflare Pages 部署：**
-在 Cloudflare Pages 项目设置中添加环境变量：
 - 变量名：`NEXT_PUBLIC_SITE_NAME`
 - 变量值：`我的视频平台`
 
@@ -365,18 +360,6 @@ SUBSCRIPTION_SOURCES='https://example.com/api.json,https://backup.com/api.json'
 docker run -d -p 3001:3000 -e SUBSCRIPTION_SOURCES='[{"name":"MySource","url":"..."}]' --name kvideo kuekhaoyang/kvideo:latest
 ```
 
-**Vercel 部署：**
-
-在 Vercel 项目设置中添加环境变量：
-- 变量名：`SUBSCRIPTION_SOURCES`
-- 变量值：`[{"name":"...","url":"..."}]`
-
-**Cloudflare Pages 部署：**
-
-在 Cloudflare Pages 项目设置中添加环境变量：
-- 变量名：`NEXT_PUBLIC_SUBSCRIPTION_SOURCES`
-- 变量值：`[{"name":"...","url":"..."}]`
-
 ## 广告过滤关键词配置
 
 通过环境变量自定义广告过滤关键词，用于在 HLS 播放时识别和过滤广告片段。
@@ -447,8 +430,6 @@ docker run -d -p 3001:3000 \
 ## IPTV 直播源配置
 
 通过环境变量预设 IPTV 直播源，应用启动时会自动添加到直播源列表中。
-
-> **注意**：在 Vercel / Cloudflare 托管部署的合规模式下，IPTV 页面与流中继默认关闭，`IPTV_SOURCES` / `NEXT_PUBLIC_IPTV_SOURCES` 不会生效。
 
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
@@ -534,7 +515,7 @@ ALLOW_LAN_ACCESS=true LAN_ALLOWED_DEV_ORIGINS="kvideo.lan,192.168.50.10" npm run
 | 仅直连 | 不使用 `/api/proxy`，失败时直接报错 |
 | 总是代理 | 播放地址始终通过 `/api/proxy` 转发 |
 
-`/api/proxy?url=<encoded-video-url>` 只在 Docker 或传统 Node.js 自托管完整模式下启用。Vercel / Cloudflare 托管部署运行合规模式，会禁用外部媒体代理、热链转发和 IPTV 流中继；这种部署环境下设置页会显示仅支持直连播放。
+`/api/proxy?url=<encoded-video-url>` 仅在 Docker 或传统 Node.js 自托管模式下启用，用于处理外部媒体代理、热链转发和 IPTV 流中继。
 
 ## 自定义源 JSON 格式
 
@@ -649,8 +630,6 @@ ALLOW_LAN_ACCESS=true LAN_ALLOWED_DEV_ORIGINS="kvideo.lan,192.168.50.10" npm run
 
 - **ESLint 10**：代码质量检查
 - **PostCSS 8**：CSS 处理器
-- **Vercel Analytics**：仅在 Vercel 部署中启用的性能监控和分析
-- **Cloudflare Pages**：边缘部署支持
 
 ### 架构特点
 
@@ -660,7 +639,7 @@ ALLOW_LAN_ACCESS=true LAN_ALLOWED_DEV_ORIGINS="kvideo.lan,192.168.50.10" npm run
 - **Service Worker**：PWA 支持和资源缓存
 - **Server Components**：优化首屏加载性能
 - **Client Components**：复杂交互和状态管理
-- **Edge Runtime**：API 路由运行在 Edge Runtime 上，提供更低延迟
+- **Node.js Runtime**：API 路由运行在 Node.js 运行时，适配 Docker / 自有服务器部署
 - **Profile-based Storage**：所有用户数据按账户隔离存储，统一持久化到 Kvrocks
 
 ## 部署合规说明
@@ -668,14 +647,13 @@ ALLOW_LAN_ACCESS=true LAN_ALLOWED_DEV_ORIGINS="kvideo.lan,192.168.50.10" npm run
 Issue [#127](https://github.com/KuekHaoYang/KVideo/issues/127) 之后，仓库的公开部署策略做了调整，目的只有一个：避免把这个项目继续包装成“GitHub 账号直连第三方平台的一键导入仓库”。
 
 - 不再推荐任何 `Deploy with Vercel`、`Connect GitHub`、`Fork 后直接授权第三方读取仓库` 这一类 GitHub 直连导入流程。
-- Vercel / Cloudflare 托管部署现在默认运行在**合规模式**：自动关闭外部媒体代理、热链转发和 IPTV 流中继，仅保留直连播放路径。
-- 需要 `/api/proxy`、`/api/iptv/stream`、自定义 `User-Agent` / `Referer` 转发、IPTV 中继等能力时，请使用 Docker 或传统 Node.js 自托管。
+- 项目仅支持 Docker / 传统 Node.js 自托管部署，托管平台适配器（Vercel、Cloudflare Pages）已移除。
+- `/api/proxy`、`/api/iptv/stream`、自定义 `User-Agent` / `Referer` 转发、IPTV 中继等能力仅在自托管模式下提供，请自行承担部署与合规责任。
 - 无论部署到哪里，都只应接入你有权使用、且允许当前部署环境访问的内容来源。
 - 相关政策请直接阅读官方原文：
   - [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
   - [GitHub Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies)
   - [Vercel: why running another CDN / proxy on top of Vercel is not recommended](https://vercel.com/guides/why-running-another-cdn-on-top-of-vercel-is-not-recommended)
-  - [Cloudflare abuse approach](https://www.cloudflare.com/trust-hub/abuse-approach/)
 
 ## 快速部署
 
@@ -718,28 +696,7 @@ npm start
 
 同一局域网设备需要直接访问当前设备 IP 时，使用 `ALLOW_LAN_ACCESS=true npm run start`，并确认系统防火墙允许入站访问对应端口。
 
-#### 选项 3：Vercel / Cloudflare 托管部署（合规模式）
-
-适用于只需要搜索、账户、设置、直连播放等基础能力，不需要外部媒体代理 / IPTV 中继的场景。
-
-1. **只从本地工作副本部署**：不要使用 GitHub 一键导入、Fork 后导入、Connect GitHub 读取仓库等流程。
-2. **Vercel**：使用本地 CLI 部署现有项目，参考官方文档：[Import an existing project](https://vercel.com/docs/getting-started-with-vercel/import)。
-3. **Cloudflare**：使用官方 **Direct Upload** 或 CLI 工作流，不要使用 Git integration，参考官方文档：[Getting started with Pages](https://developers.cloudflare.com/pages/get-started)。
-4. **Cloudflare Direct Upload 正确流程**：
-   ```bash
-   npm install
-   npm run pages:build
-   ```
-   构建完成后，上传 **`.vercel/output/static`** 目录，而不是仓库根目录、`.next` 目录或源码文件。上传仓库根目录只会把源码当静态文件托管，根路径没有构建产物可供 Pages 入口加载，结果就是 404。
-5. **Cloudflare CLI 发布**：如果你使用 CLI，请发布同一个构建产物目录：
-   ```bash
-   npx wrangler pages deploy .vercel/output/static
-   ```
-6. **Cloudflare 构建链路**：`npm run pages:build` 现在固定使用仓库内安装的 `next-on-pages` 和兼容版本的 `vercel`，避免构建时临时拉取不受控版本。`wrangler.toml` 继续提供 `nodejs_compat` 兼容标志。
-7. **功能限制**：托管平台会自动禁用外部媒体代理和 IPTV 流中继；请仅使用允许浏览器直连、允许当前来源访问且具备合法授权的内容源。
-8. **如果你需要完整能力**：直接改用 Docker 或传统 Node.js 自托管，不要在托管平台上强行恢复这些能力。
-
-#### 选项 4：Android TV APK 构建
+#### 选项 3：Android TV APK 构建
 
 项目内置了一个轻量的 Android TV WebView 壳应用，可以将 KVideo 打包成 APK 安装到 Android TV 或机顶盒上。
 
@@ -791,7 +748,7 @@ npm start
 >
 > **发布方式**：GitHub Actions 的 `Android TV APK` 工作流会持续验证壳应用可构建；如需对外发布预构建 APK，可手动触发该工作流并填写 `release_tag`，生成对应的 GitHub Release 资产。
 
-#### 选项 5：Apple TV 应用构建
+#### 选项 4：Apple TV 应用构建
 
 项目内置了一个轻量的 tvOS WKWebView 壳应用，可以将 KVideo 安装到 Apple TV 上。
 
@@ -825,21 +782,6 @@ npm start
 
 ## 如何更新
 
-### Vercel 部署
-
-不要依赖 GitHub 仓库自动导入。请在本地工作副本完成更新后，使用 Vercel CLI 重新发布当前目录。
-
-### Cloudflare 托管部署
-
-请在本地工作副本完成更新后，重新执行：
-
-```bash
-npm install
-npm run pages:build
-```
-
-然后使用 Direct Upload 或 CLI 发布 **`.vercel/output/static`**。不要上传仓库根目录，也不要上传 `.next`，否则 Pages 只会托管源码文件，访问站点时直接 404。
-
 ### Docker Compose 部署
 
 拉取代码更新后重新构建：
@@ -865,31 +807,6 @@ npm start
 
 ## 常见问题
 
-### Cloudflare Pages 部署报 "Unknown internal error"
-
-这是 Cloudflare 的临时服务端错误，与代码无关。请在 Deployments 列表中重试部署即可。项目已内置 `wrangler.toml` 配置 `nodejs_compat` 兼容性标志。
-
-### Cloudflare Pages Direct Upload 部署后打开是 404
-
-这通常不是应用路由问题，而是上传了错误的目录。Cloudflare Pages 的 Direct Upload 需要上传已经构建完成的产物目录。
-
-正确做法：
-
-```bash
-npm install
-npm run pages:build
-```
-
-然后上传 **`.vercel/output/static`**。
-
-错误做法：
-
-- 上传仓库根目录
-- 上传 `.next`
-- 直接把源码压缩包丢给 Direct Upload
-
-这些做法都不会生成 Pages 可执行入口，部署成功后打开站点就会是 404。
-
 ### IPv6 环境下 HTTPS 访问视频无法播放
 
 如果你的网络使用 IPv6 访问，且通过路由器端口映射（如 20443 → 443），请确保：
@@ -904,8 +821,6 @@ npm run pages:build
 Android 7.0 (API 24) 的 WebView 基于 Chrome 51，不支持本项目使用的现代 JavaScript（ES2017+）和 CSS 特性。最低要求 Android 8.0 (API 26) 及以上。
 
 ### IPTV 部分直播流无法播放
-
-如果你部署在 Vercel / Cloudflare 托管平台，IPTV 在合规模式下是**默认禁用**的；这不是 Bug，而是刻意限制。下面的说明只适用于 Docker / Node.js 自托管完整模式。
 
 浏览器原生仅支持 HLS (m3u8) 和部分 MP4/WebM 格式。以下格式在浏览器中不受支持：
 - RTMP/RTSP 流（需要专用播放器如 VLC/PotPlayer）

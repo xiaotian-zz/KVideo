@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { PREMIUM_SOURCES } from '@/lib/api/premium-sources';
 import type { VideoSource } from '@/lib/types';
 
-export const runtime = 'edge';
-
 export const revalidate = 3600; // Cache for 1 hour
 
 interface Category {

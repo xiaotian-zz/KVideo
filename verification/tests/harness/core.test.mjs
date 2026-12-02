@@ -8,7 +8,6 @@ import { stableGeneratedValue } from '../../src/browser/action-normalize.mjs';
 import { BROWSER_FIXTURE_ORIGIN, sourceArgument } from '../../src/browser/init.mjs';
 import { numericCandidate, prepareActionState } from '../../src/browser/action-state.mjs';
 import { getConfig } from '../../src/config.mjs';
-import { latestDeployment } from '../../src/checks/deployment.mjs';
 import { auditArgs } from '../../src/checks/harness-dependencies.mjs';
 import { findDangerousConstructs } from '../../src/checks/security-scan.mjs';
 import { runCommand } from '../../src/core/command.mjs';
@@ -81,15 +80,6 @@ test('generated source IDs do not create false action states', () => {
 test('browser fixtures use an interceptable HTTPS origin', () => {
   assert.equal(new URL(BROWSER_FIXTURE_ORIGIN).protocol, 'https:');
   assert.equal(sourceArgument(BROWSER_FIXTURE_ORIGIN).sourceConfig.baseUrl, BROWSER_FIXTURE_ORIGIN);
-});
-
-test('selects the newest Cloudflare production deployment', () => {
-  const output = JSON.stringify([
-    { Environment: 'Production', Source: 'abcdef1', Deployment: 'https://new.pages.dev' },
-    { Environment: 'Production', Source: '1234567', Deployment: 'https://old.pages.dev' },
-  ]);
-  assert.equal(latestDeployment(output)?.Source, 'abcdef1');
-  assert.equal(latestDeployment('not json'), null);
 });
 
 test('dangerous construct scan ignores matcher text and finds runtime use', () => {

@@ -11,8 +11,6 @@ import { searchVideos } from '@/lib/api/client';
 import { getSourceName } from '@/lib/utils/source-names';
 import { traditionalToSimplified } from '@/lib/utils/chinese-convert';
 
-export const runtime = 'edge';
-
 const MAX_TOTAL_VIDEOS = 2000;
 // 只搜每个源的第一页：76 个源的第一页已经足够，避免翻页把请求量放大数倍
 const MAX_PAGES_PER_SOURCE = 1;

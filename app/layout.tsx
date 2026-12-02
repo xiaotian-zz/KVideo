@@ -7,7 +7,6 @@ import { GlobalConfigSync } from '@/components/GlobalConfigSync';
 import { SiteIconProvider } from '@/components/SiteIconProvider';
 import { TVProvider } from "@/lib/contexts/TVContext";
 import { TVNavigationInitializer } from "@/components/TVNavigationInitializer";
-import { Analytics } from "@vercel/analytics/react";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { PasswordGate } from "@/components/PasswordGate";
 import { siteConfig } from "@/lib/config/site-config";
@@ -17,7 +16,6 @@ import { ScrollPositionManager } from "@/components/ScrollPositionManager";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { RuntimeFeaturesProvider } from "@/components/RuntimeFeaturesProvider";
 import { VideoTogetherController } from '@/components/VideoTogetherController';
-import { shouldEnableVercelAnalytics } from '@/lib/config/deployment';
 import { getRuntimeFeatures } from "@/lib/server/runtime-features";
 import { resolveSiteIconSrc } from '@/lib/server/site-icon';
 import fs from 'fs';
@@ -88,7 +86,6 @@ export default async function RootLayout({
     process.env.VIDEOTOGETHER_SCRIPT_URL?.trim() || DEFAULT_VIDEOTOGETHER_SCRIPT_URL;
   const videoTogetherSettingUrl = process.env.VIDEOTOGETHER_SETTING_URL?.trim();
   const videoTogetherEnvEnabled = process.env.VIDEOTOGETHER_ENABLED !== 'false';
-  const vercelAnalyticsEnabled = shouldEnableVercelAnalytics();
 
   return (
     <html lang="zh-CN" suppressHydrationWarning>
@@ -141,7 +138,6 @@ export default async function RootLayout({
                   <ScrollPositionManager />
                 </PasswordGate>
               </TVProvider>
-              {vercelAnalyticsEnabled ? <Analytics /> : null}
               <ServiceWorkerRegister />
             </RuntimeFeaturesProvider>
           </ThemeProvider>

@@ -16,8 +16,6 @@ import {
 } from '@/lib/player/resolution-probe-utils';
 import type { VideoSource } from '@/lib/types';
 
-export const runtime = 'edge';
-
 interface ProbeRequest {
   id: string | number;
   source: string;

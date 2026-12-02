@@ -7,17 +7,15 @@
     "build": "next build --webpack && node scripts/transpile-client-assets.mjs .next/static",
     "start": "node scripts/next-with-lan-access.mjs start",
     "lint": "eslint",
-    "test": "tsx --test tests/**/*.test.ts",
-    "pages:build": "next-on-pages && node scripts/transpile-client-assets.mjs .vercel/output/static/_next/static"
+    "test": "tsx --test tests/**/*.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@upstash/redis": "^1.41.0",
-    "@vercel/analytics": "^2.0.1",
     "hls.js": "^1.7.4",
-    "lucide-react": "^1.77.0",
+    "lucide-react": "^1.86.0",
     "next": "16.4.6",
     "opencc-js": "^1.4.2",
     "pinyin-pro": "^3.29.5",
@@ -27,20 +25,18 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@cloudflare/next-on-pages": "^1.13.16",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "postcss-preset-env": "^11.6.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "vercel": "^66.6.0"
+    "typescript-eslint": "^8.73.0"
   }
 }

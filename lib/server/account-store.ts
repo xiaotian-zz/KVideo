@@ -5,7 +5,7 @@ import type { StoredAccountRecord } from '@/lib/server/auth-helpers';
 
 const DEFAULT_ACCOUNTS_FILE = path.join(process.cwd(), '.data', 'auth-accounts.json');
 
-// 仅 Node 运行时可用（Docker / 本地 / 自托管）；Cloudflare 等 Edge 环境使用 Upstash Redis
+// 仅 Node 运行时可用（Docker / 本地 / 自托管）
 export function isFileAccountStoreAvailable(): boolean {
   return typeof process !== 'undefined' && !!process.versions?.node;
 }
