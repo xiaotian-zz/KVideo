@@ -14,6 +14,7 @@ interface DesktopControlsProps {
     isFullscreen: boolean;
     isNativeFullscreen: boolean;
     isWebFullscreen: boolean;
+    isContainerFullscreenOnly?: boolean;
 
 
     showVolumeBar: boolean;

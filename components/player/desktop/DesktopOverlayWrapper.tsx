@@ -5,8 +5,6 @@ import { useDesktopPlayerState } from '../hooks/useDesktopPlayerState';
 interface DesktopOverlayWrapperProps {
     data: ReturnType<typeof useDesktopPlayerState>['data'];
     showControls: boolean;
-    isFullscreen: boolean;
-    fullscreenClock: string;
     isRotated?: boolean;
     onTogglePlay: () => void;
     onSkipForward: () => void;
@@ -36,8 +34,6 @@ interface DesktopOverlayWrapperProps {
 export function DesktopOverlayWrapper({
     data,
     showControls,
-    isFullscreen,
-    fullscreenClock,
     isRotated = false,
     onTogglePlay,
     onSkipForward,
@@ -89,8 +85,6 @@ export function DesktopOverlayWrapper({
             showToast={showToast}
             toastMessage={toastMessage}
             showControls={showControls}
-            isFullscreen={isFullscreen}
-            fullscreenClock={fullscreenClock}
             onTogglePlay={onTogglePlay}
             onSkipForward={onSkipForward}
             onSkipBackward={onSkipBackward}

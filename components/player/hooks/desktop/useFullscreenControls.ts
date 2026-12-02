@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { FullscreenMode } from '../useDesktopPlayerState';
+import { useIsIOS } from '@/lib/hooks/mobile/useDeviceDetection';
 import {
     createAndroidPiPTransitionPlan,
     getAndroidPiPSourceRect,
@@ -51,10 +52,16 @@ type FullscreenCapableElement = HTMLDivElement & {
 
 type PiPCapableVideoElement = HTMLVideoElement & {
     webkitEnterFullscreen?: () => void;
+    webkitExitFullscreen?: () => void;
+    webkitSupportsFullscreen?: boolean;
     webkitSupportsPresentationMode?: (mode: 'picture-in-picture') => boolean;
     webkitPresentationMode?: 'inline' | 'picture-in-picture' | string;
     webkitSetPresentationMode?: (mode: 'inline' | 'picture-in-picture') => void;
     webkitShowPlaybackTargetPicker?: () => void;
+};
+
+type IOSInlineFullscreenDocument = Document & {
+    __kvideoIosFullscreenClickHandler?: (event: Event) => void;
 };
 
 function getFullscreenDocument(): FullscreenCapableDocument {
@@ -98,8 +105,16 @@ export function useFullscreenControls({
     fullscreenType = 'native'
 }: UseFullscreenControlsProps) {
     const androidPiPSessionRef = useRef<AndroidPiPSessionState | null>(null);
+    const isIOS = useIsIOS();
+    // iPhone 上 document.fullscreenEnabled 通常为 false，
+    // 此时播放器会回退到 video.webkitEnterFullscreen()，必须改用容器全屏。
+    const shouldUseContainerFullscreen = isIOS
+        || (typeof document !== 'undefined' && document.fullscreenEnabled === false);
 
     const lockLandscape = useCallback(async () => {
+        // iOS 浏览器不允许网页锁定横屏，容器全屏只能保持当前方向
+        if (isIOS) return;
+
         const orientation = (window.screen as OrientationCapableScreen).orientation;
         if (orientation?.lock) {
             try {
@@ -108,7 +123,7 @@ export function useFullscreenControls({
                 console.warn('Orientation lock failed:', error);
             }
         }
-    }, []);
+    }, [isIOS]);
 
     const unlockOrientation = useCallback(() => {
         const orientation = (window.screen as OrientationCapableScreen).orientation;
@@ -193,13 +208,20 @@ export function useFullscreenControls({
 
         setFullscreenMode('window');
         setIsFullscreen(true);
-        await lockLandscape();
-    }, [exitNativeFullscreen, fullscreenMode, lockLandscape, setFullscreenMode, setIsFullscreen]);
+    }, [exitNativeFullscreen, fullscreenMode, setFullscreenMode, setIsFullscreen]);
 
     const enterNativeFullscreen = useCallback(async () => {
         const container = containerRef.current as FullscreenCapableElement | null;
         const video = videoRef.current as PiPCapableVideoElement | null;
         if (!container) return;
+
+        // iOS 不支持真正的 DOM 全屏（document.fullscreenEnabled 为 false），
+        // 若继续走 requestFullscreen 会回退到 video.webkitEnterFullscreen 的系统播放器。
+        // 统一改为容器全屏，保持网页播放器。
+        if (shouldUseContainerFullscreen) {
+            await enterWindowFullscreen();
+            return;
+        }
 
         if (fullscreenMode === 'window') {
             exitWindowFullscreen();
@@ -235,11 +257,13 @@ export function useFullscreenControls({
         }
     }, [
         containerRef,
+        enterWindowFullscreen,
         exitWindowFullscreen,
         fullscreenMode,
         lockLandscape,
         setFullscreenMode,
         setIsFullscreen,
+        shouldUseContainerFullscreen,
         videoRef,
     ]);
 
@@ -345,6 +369,69 @@ export function useFullscreenControls({
         fullscreenMode,
         fullscreenType,
     ]);
+
+    // 📱 iOS 浏览器（Safari / Chrome）点全屏按钮时，播放器会回退到
+    // video.webkitEnterFullscreen()，进入系统原生播放器（AVPlayer）。
+    // 这里统一改成站内容器全屏：接管全屏按钮点击、覆写 webkit 原生全屏入口，
+    // 并保证每次初始化都先移除旧监听器（组件重挂后旧闭包会失效）。
+    useEffect(() => {
+        if (typeof document === 'undefined' || !shouldUseContainerFullscreen) return;
+
+        const doc = document as IOSInlineFullscreenDocument;
+        const video = videoRef.current as PiPCapableVideoElement | null;
+
+        // 1) 显式内联播放，避免被系统播放器接管
+        if (video) {
+            video.setAttribute('playsinline', 'true');
+            video.setAttribute('webkit-playsinline', 'true');
+            video.playsInline = true;
+
+            // 2) 原生全屏入口改为容器全屏
+            try {
+                video.webkitEnterFullscreen = () => {
+                    toggleWindowFullscreen();
+                };
+                video.webkitExitFullscreen = () => {
+                    exitWindowFullscreen();
+                };
+            } catch {
+                // 只读环境下忽略
+            }
+        }
+
+        // 3) 捕获阶段接管全屏按钮点击，阻止播放器内部回退到原生全屏
+        const handleFullscreenClick = (event: Event) => {
+            const target = event.target as HTMLElement | null;
+            if (!target || typeof target.closest !== 'function') return;
+            if (!target.closest('[data-player-fullscreen]')) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            toggleWindowFullscreen();
+        };
+
+        if (typeof doc.__kvideoIosFullscreenClickHandler === 'function') {
+            doc.removeEventListener('click', doc.__kvideoIosFullscreenClickHandler, true);
+        }
+        doc.__kvideoIosFullscreenClickHandler = handleFullscreenClick;
+        doc.addEventListener('click', handleFullscreenClick, true);
+
+        return () => {
+            if (doc.__kvideoIosFullscreenClickHandler === handleFullscreenClick) {
+                doc.removeEventListener('click', handleFullscreenClick, true);
+                doc.__kvideoIosFullscreenClickHandler = undefined;
+            }
+
+            if (video) {
+                try {
+                    delete video.webkitEnterFullscreen;
+                    delete video.webkitExitFullscreen;
+                } catch {
+                    // 只读环境下忽略
+                }
+            }
+        };
+    }, [exitWindowFullscreen, shouldUseContainerFullscreen, toggleWindowFullscreen, videoRef]);
 
     useEffect(() => {
         const handleFullscreenChange = () => {

@@ -6,6 +6,7 @@ import { Icons } from '@/components/ui/Icon';
 interface DesktopRightControlsProps {
     isNativeFullscreen: boolean;
     isWebFullscreen: boolean;
+    isContainerFullscreenOnly?: boolean;
     isPiPSupported: boolean;
     isAirPlaySupported: boolean;
     isCastAvailable: boolean;
@@ -19,6 +20,7 @@ interface DesktopRightControlsProps {
 export function DesktopRightControls({
     isNativeFullscreen,
     isWebFullscreen,
+    isContainerFullscreenOnly = false,
     isPiPSupported,
     isAirPlaySupported,
     isCastAvailable,
@@ -28,6 +30,8 @@ export function DesktopRightControls({
     onShowAirPlayMenu,
     onShowCastMenu
 }: DesktopRightControlsProps) {
+    // iOS 上原生全屏已被改成容器全屏，图标状态需要跟随容器全屏
+    const nativeFullscreenActive = isNativeFullscreen || (isContainerFullscreenOnly && isWebFullscreen);
     return (
         <div className="player-controls-right relative z-50 flex shrink-0 items-center gap-3">
             {/* Picture-in-Picture */}
@@ -75,6 +79,7 @@ export function DesktopRightControls({
             {/* Web Fullscreen */}
             <button
                 onClick={onToggleWebFullscreen}
+                data-player-fullscreen="web"
                 className="btn-icon shrink-0"
                 aria-label={isWebFullscreen ? '退出网页全屏' : '网页全屏'}
                 title={isWebFullscreen ? '退出网页全屏 (W)' : '网页全屏 (W)'}
@@ -87,11 +92,12 @@ export function DesktopRightControls({
             {/* Native Fullscreen */}
             <button
                 onClick={onToggleNativeFullscreen}
+                data-player-fullscreen="native"
                 className="btn-icon shrink-0"
-                aria-label={isNativeFullscreen ? '退出系统全屏' : '系统全屏'}
-                title={isNativeFullscreen ? '退出系统全屏 (F)' : '系统全屏 (F)'}
+                aria-label={nativeFullscreenActive ? '退出系统全屏' : '系统全屏'}
+                title={nativeFullscreenActive ? '退出系统全屏 (F)' : '系统全屏 (F)'}
             >
-                {isNativeFullscreen ? <Icons.Minimize size={20} /> : <Icons.Maximize size={20} />}
+                {nativeFullscreenActive ? <Icons.Minimize size={20} /> : <Icons.Maximize size={20} />}
             </button>
         </div >
     );

@@ -153,11 +153,6 @@ export function DesktopVideoPlayer({
     ? (isIOS ? 'window' : isMobile ? 'window' : 'native') // Treat all mobile as window for consistency if auto
     : settingsFullscreenType;
 
-  const isLandscape = viewportMetrics.width > viewportMetrics.height;
-
-  // Check if we need to force landscape (iOS + Fullscreen + Portrait)
-  const shouldForceLandscape = data.fullscreenMode === 'window' && isIOS && !isLandscape;
-
   React.useEffect(() => {
     queueMicrotask(updateViewportMetrics);
 
@@ -197,6 +192,7 @@ export function DesktopVideoPlayer({
     const formatter = new Intl.DateTimeFormat('zh-CN', {
       hour: '2-digit',
       minute: '2-digit',
+      second: '2-digit',
       hour12: false,
     });
 
@@ -204,8 +200,8 @@ export function DesktopVideoPlayer({
       setFullscreenClock(formatter.format(new Date()));
     };
 
-    updateClock();
-    const interval = window.setInterval(updateClock, 30000);
+    queueMicrotask(updateClock);
+    const interval = window.setInterval(updateClock, 1000);
     return () => window.clearInterval(interval);
   }, [data.isFullscreen]);
 
@@ -251,7 +247,6 @@ export function DesktopVideoPlayer({
     data,
     actions,
     fullscreenType,
-    isForceLandscape: shouldForceLandscape,
     seekStepSeconds,
   });
 
@@ -301,8 +296,8 @@ export function DesktopVideoPlayer({
     if (data.fullscreenMode !== 'window') return undefined;
     if (viewportMetrics.width <= 0 || viewportMetrics.height <= 0) return undefined;
 
-    const stageWidth = shouldForceLandscape ? viewportMetrics.height : viewportMetrics.width;
-    const stageHeight = shouldForceLandscape ? viewportMetrics.width : viewportMetrics.height;
+    const stageWidth = viewportMetrics.width;
+    const stageHeight = viewportMetrics.height;
 
     return {
       ['--kvideo-viewport-width' as string]: `${viewportMetrics.width}px`,
@@ -311,7 +306,7 @@ export function DesktopVideoPlayer({
       ['--kvideo-stage-viewport-height' as string]: `${stageHeight}px`,
       ['--kvideo-web-scale' as string]: WEB_FULLSCREEN_SCALE[webFullscreenSize].toString(),
     };
-  }, [data.fullscreenMode, shouldForceLandscape, viewportMetrics, webFullscreenSize]);
+  }, [data.fullscreenMode, viewportMetrics, webFullscreenSize]);
 
   const shouldHideCursor = shouldHidePlayerCursor({
     isFullscreen: data.isFullscreen,
@@ -328,7 +323,6 @@ export function DesktopVideoPlayer({
   const stageClassName = data.fullscreenMode === 'window'
     ? 'kvideo-stage kvideo-web-fullscreen-stage'
     : 'kvideo-stage absolute inset-0';
-  const isTopAlignedWebFullscreen = data.fullscreenMode === 'window' && isMobile && !isLandscape && !shouldForceLandscape;
 
   // Mobile double-tap gesture for skip forward/backward
   const { handleTap } = useDoubleTap({
@@ -356,7 +350,7 @@ export function DesktopVideoPlayer({
     <div
       ref={containerRef}
       className={`kvideo-container relative aspect-video bg-black group ${data.fullscreenMode === 'window' ? 'is-web-fullscreen' : ''
-        } ${shouldForceLandscape ? 'force-landscape' : ''} ${isTopAlignedWebFullscreen ? 'top-align-stage' : ''} overflow-hidden rounded-none sm:rounded-[var(--radius-2xl)]`}
+        } overflow-hidden rounded-none sm:rounded-[var(--radius-2xl)]`}
       style={containerStyle}
       onMouseMove={() => { handleMouseMove(); }}
       onMouseLeave={() => isPlaying && setShowControls(false)}
@@ -412,9 +406,6 @@ export function DesktopVideoPlayer({
           <DesktopOverlayWrapper
             data={data}
             showControls={data.showControls}
-            isFullscreen={data.isFullscreen}
-            fullscreenClock={fullscreenClock}
-            isRotated={shouldForceLandscape}
             onTogglePlay={togglePlay}
             onSkipForward={logic.skipForward}
             onSkipBackward={logic.skipBackward}
@@ -464,6 +455,20 @@ export function DesktopVideoPlayer({
           </div>
         </div>
       </div>
+
+      {data.fullscreenMode === 'window' && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between gap-4 bg-gradient-to-b from-black/60 via-black/20 to-transparent px-4 pb-6"
+          style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
+        >
+          <span className="min-w-0 truncate text-sm font-medium text-white/90 drop-shadow">
+            {videoTitle}
+          </span>
+          <span className="shrink-0 text-sm font-semibold tabular-nums tracking-wider text-white/90 drop-shadow">
+            {fullscreenClock}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

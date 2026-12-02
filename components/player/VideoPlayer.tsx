@@ -183,8 +183,14 @@ export function VideoPlayer({
   }
 
   return (
-    <div data-no-spatial className="relative">
-      {/* Mode Indicator Badge - controlled by settings */}
+    <>
+      {videoTitle && (
+        <div className="mb-2 px-1 truncate text-base font-semibold text-[var(--text-color)] sm:text-lg">
+          {videoTitle}
+        </div>
+      )}
+      <div data-no-spatial className="relative">
+        {/* Mode Indicator Badge - controlled by settings */}
       {showModeIndicator && (
         <div className="absolute top-3 right-3 z-30">
           <span className={`px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md transition-all duration-300 ${effectiveUseProxy
@@ -221,6 +227,7 @@ export function VideoPlayer({
           onResolutionDetected={onResolutionDetected}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }

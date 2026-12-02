@@ -3,6 +3,7 @@ import { DesktopControls } from './DesktopControls';
 import { useDesktopPlayerState } from '../hooks/useDesktopPlayerState';
 import { useDesktopPlayerLogic } from '../hooks/useDesktopPlayerLogic';
 import { useThumbnailPreview } from '../hooks/useThumbnailPreview';
+import { useIsIOS } from '@/lib/hooks/mobile/useDeviceDetection';
 
 interface DesktopControlsWrapperProps {
     src: string;
@@ -53,6 +54,7 @@ export function DesktopControlsWrapper({ src, data, logic, refs }: DesktopContro
     const isProxied = src.includes('/api/proxy');
     const canPreview = Number.isFinite(duration) && duration > 0;
     const { imageUrl, loading: previewLoading, requestPreview } = useThumbnailPreview(src, duration);
+    const isIOS = useIsIOS();
 
     return (
         <DesktopControls
@@ -66,6 +68,7 @@ export function DesktopControlsWrapper({ src, data, logic, refs }: DesktopContro
             isFullscreen={isFullscreen}
             isNativeFullscreen={fullscreenMode === 'native'}
             isWebFullscreen={fullscreenMode === 'window'}
+            isContainerFullscreenOnly={isIOS}
             showVolumeBar={showVolumeBar}
             isPiPSupported={isPiPSupported}
             isAirPlaySupported={isAirPlaySupported}
