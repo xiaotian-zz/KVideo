@@ -22,7 +22,7 @@ const MAX_PAGE_LIMIT = 100;
 
 /**
  * 豆瓣最近热门分类（移植自 LunaTV /api/douban/categories）。
- * 用法：/api/douban/categories?kind=movie&category=热门&type=全部&limit=25&start=0
+ * 用法：/api/douban/categories?kind=movie&category=热门&type=全部&limit=20&start=0
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const category = searchParams.get('category');
   const type = searchParams.get('type');
   const pageLimit = Math.min(
-    Math.max(parseInt(searchParams.get('limit') || '25', 10) || 25, 1),
+    Math.max(parseInt(searchParams.get('limit') || '20', 10) || 20, 1),
     MAX_PAGE_LIMIT
   );
   const pageStart = Math.max(parseInt(searchParams.get('start') || '0', 10) || 0, 0);

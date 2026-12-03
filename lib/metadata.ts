@@ -48,8 +48,8 @@ export interface MetadataConfig {
 }
 
 export const DEFAULT_METADATA_CONFIG: MetadataConfig = {
-  // 保持 KVideo 现有行为：数据直连、图片由服务端代理
-  doubanProxyType: 'direct',
+  // 与 LunaTV 默认值一致：豆瓣数据走 cmliussss 腾讯镜像
+  doubanProxyType: 'cmliussss-cdn-tencent',
   doubanProxy: '',
   doubanImageProxyType: 'server',
   doubanImageProxy: '',

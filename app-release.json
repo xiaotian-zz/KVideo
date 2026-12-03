@@ -4,8 +4,19 @@
     "name": "KVideo",
     "branch": "main"
   },
-  "currentVersion": "202612032003",
+  "currentVersion": "202612032021",
   "releases": [
+    {
+      "version": "202612032021",
+      "publishedAt": "2026-12-03",
+      "title": "首页数据对齐 LunaTV",
+      "notes": [
+        "豆瓣数据请求逻辑对齐 LunaTV：5 分钟内存缓存、并发去重、请求限流与 10 秒超时。",
+        "首页热门电影 / 剧集 / 综艺每栏 20 条，热门短剧 8 条，与 LunaTV 一致。",
+        "任一区块为空时不再缓存响应，避免源站瞬时失败后首页持续显示“暂无内容”。",
+        "默认豆瓣数据代理改为 cmliussss 腾讯镜像。"
+      ]
+    },
     {
       "version": "202612032003",
       "publishedAt": "2026-12-03",

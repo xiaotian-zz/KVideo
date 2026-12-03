@@ -29,7 +29,8 @@ interface DoubanRecentHotResponse {
 }
 
 const CACHE_SECONDS = 3600;
-const LIMIT = 12;
+const LIMIT = 20;
+const SHORT_DRAMA_LIMIT = 8;
 
 async function fetchDoubanRecentHot(
   kind: 'movie' | 'tv',
@@ -75,6 +76,15 @@ export async function GET() {
     fetchShortDramaPage(),
   ]);
 
+  const hotShortDramas = shortDramaResult.items.slice(0, SHORT_DRAMA_LIMIT);
+
+  // 任一区块为空时不缓存，避免源站瞬时失败导致“暂无内容”持续一小时
+  const hasEmptySection =
+    hotMovies.length === 0 ||
+    hotTvShows.length === 0 ||
+    hotVarietyShows.length === 0 ||
+    hotShortDramas.length === 0;
+
   return NextResponse.json(
     {
       success: true,
@@ -82,12 +92,14 @@ export async function GET() {
         hotMovies,
         hotTvShows,
         hotVarietyShows,
-        hotShortDramas: shortDramaResult.items,
+        hotShortDramas,
       },
     },
     {
       headers: {
-        'Cache-Control': `public, max-age=${CACHE_SECONDS}, s-maxage=${CACHE_SECONDS}`,
+        'Cache-Control': hasEmptySection
+          ? 'no-store'
+          : `public, max-age=${CACHE_SECONDS}, s-maxage=${CACHE_SECONDS}`,
       },
     }
   );
