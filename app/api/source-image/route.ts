@@ -11,7 +11,8 @@ const DNS_TIMEOUT_MS = 3000;
 const DNS_CACHE_TTL_MS = 10 * 60 * 1000;
 const IMAGE_CACHE_TTL_MS = 30 * 60 * 1000;
 const IMAGE_CACHE_MAX_BYTES = 48 * 1024 * 1024;
-const MAX_CONCURRENT_FETCHES = 6;
+const MAX_CONCURRENT_FETCHES = 12;
+const FETCH_QUEUE_TIMEOUT_MS = 5000;
 
 interface DnsCacheEntry {
   addresses: string[];
@@ -113,7 +114,19 @@ async function acquireFetchSlot(): Promise<void> {
     activeFetches += 1;
     return;
   }
-  await new Promise<void>((resolve) => fetchWaiters.push(resolve));
+
+  await new Promise<void>((resolve, reject) => {
+    const waiter = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      const index = fetchWaiters.indexOf(waiter);
+      if (index !== -1) fetchWaiters.splice(index, 1);
+      reject(new Error('Image fetch queue timeout'));
+    }, FETCH_QUEUE_TIMEOUT_MS);
+    fetchWaiters.push(waiter);
+  });
   activeFetches += 1;
 }
 
@@ -313,6 +326,9 @@ export async function GET(request: NextRequest) {
       ? (error as { name?: string }).name
       : '';
     if (errorName === 'TimeoutError' || errorName === 'AbortError') {
+      return NextResponse.json({ error: 'Image request timeout' }, { status: 504 });
+    }
+    if (error instanceof Error && error.message === 'Image fetch queue timeout') {
       return NextResponse.json({ error: 'Image request timeout' }, { status: 504 });
     }
     return NextResponse.json({ error: 'Image request failed' }, { status: 502 });

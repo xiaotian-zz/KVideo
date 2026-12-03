@@ -136,7 +136,7 @@ export function VideoPlayer({
   }, [saveProgress]);
 
   // Handle video errors
-  const handleVideoError = (error: string) => {
+  const handleVideoError = useCallback((error: string) => {
     console.error('Video playback error:', error);
 
     // Auto-retry with proxy if:
@@ -153,7 +153,7 @@ export function VideoPlayer({
     }
 
     setVideoError(error);
-  };
+  }, [effectiveUseProxy, proxyMode]);
 
   const handleRetry = () => {
     if (retryCount >= MAX_MANUAL_RETRIES) return;
@@ -185,11 +185,11 @@ export function VideoPlayer({
   return (
     <>
       {videoTitle && (
-        <div className="mb-2 px-1 truncate text-base font-semibold text-[var(--text-color)] sm:text-lg">
+        <div className="mb-2 w-full min-w-0 max-w-full px-1 text-base font-semibold leading-snug text-[var(--text-color)] break-words [overflow-wrap:anywhere] sm:text-lg">
           {videoTitle}
         </div>
       )}
-      <div data-no-spatial className="relative">
+      <div data-no-spatial className="relative w-full min-w-0">
         {/* Mode Indicator Badge - controlled by settings */}
       {showModeIndicator && (
         <div className="absolute top-3 right-3 z-30">

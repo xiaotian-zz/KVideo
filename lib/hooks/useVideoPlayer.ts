@@ -47,6 +47,7 @@ export function useVideoPlayer(
   const episodeParamRef = useRef(episodeParam);
   const isReversedRef = useRef(isReversed);
   const onSourceUnavailableRef = useRef(onSourceUnavailable);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     episodeParamRef.current = episodeParam;
@@ -64,6 +65,11 @@ export function useVideoPlayer(
 
   const fetchVideoDetails = useCallback(async () => {
     if (!videoId || !source) return;
+
+    // 取消上一次详情请求，避免快速切源时旧响应覆盖新源
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
 
     try {
       // Don't clear error immediately if we are just retrying silently, 
@@ -87,13 +93,17 @@ export function useVideoPlayer(
         response = await fetch('/api/detail', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: videoId, source: sourceConfig })
+          body: JSON.stringify({ id: videoId, source: sourceConfig }),
+          signal: controller.signal,
         });
       } else {
-        response = await fetch(`/api/detail?id=${videoId}&source=${source}`);
+        response = await fetch(`/api/detail?id=${videoId}&source=${source}`, {
+          signal: controller.signal,
+        });
       }
 
       const data = await response.json();
+      if (controller.signal.aborted) return;
       const sourceUnavailable =
         response.status === 404 ||
         (response.status === 400 && typeof data?.error === 'string' && data.error.toLowerCase().includes('source')) ||
@@ -132,6 +142,7 @@ export function useVideoPlayer(
         throw new Error(data.error || '来自 API 的响应无效');
       }
     } catch (error) {
+      if (controller.signal.aborted) return;
       console.error('Failed to fetch video details:', error);
       setVideoError(error instanceof Error ? error.message : '加载视频详情失败。');
       setLoading(false);
@@ -197,6 +208,7 @@ export function useVideoPlayer(
     if (videoId && source) {
       queueMicrotask(() => fetchVideoDetails());
     }
+    return () => fetchAbortRef.current?.abort();
   }, [videoId, source, fetchVideoDetails]);
 
   return {

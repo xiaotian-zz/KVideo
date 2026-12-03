@@ -122,38 +122,54 @@ export async function GET(request: NextRequest) {
       baseUrl.searchParams.set('t', typeId);
     }
 
-    const response = await fetch(baseUrl.toString(), {
-      headers: { 'User-Agent': 'Mozilla/5.0', ...source.headers },
-      signal: createUpstreamSignal(request.signal, LIST_TIMEOUT_MS),
-    });
+    const fetchListPage = async (url: URL) => {
+      const response = await fetch(url.toString(), {
+        headers: { 'User-Agent': 'Mozilla/5.0', ...source.headers },
+        signal: createUpstreamSignal(request.signal, LIST_TIMEOUT_MS),
+      });
 
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: `上游返回错误: ${response.status}` },
-        { status: response.status }
-      );
-    }
+      if (!response.ok) {
+        throw new Error(`上游返回错误: ${response.status}`);
+      }
 
-    const data = await response.json() as { list?: RawItem[]; pagecount?: number };
-    const items = (Array.isArray(data?.list) ? data.list : [])
-      .filter((item) => item.vod_name)
-      .map((item) => ({
-        id: String(item.vod_id ?? item.vod_name),
-        title: String(item.vod_name),
-        cover: resolveCover(item.vod_pic, baseUrl),
-        remarks: item.vod_remarks ? String(item.vod_remarks) : '',
-        typeName: item.type_name ? String(item.type_name) : '',
-        year: item.vod_year ? String(item.vod_year) : '',
-        area: item.vod_area ? String(item.vod_area) : '',
-      }));
+      const data = await response.json() as { list?: RawItem[]; pagecount?: number };
+      const items = (Array.isArray(data?.list) ? data.list : [])
+        .filter((item) => item.vod_name)
+        .map((item) => ({
+          id: String(item.vod_id ?? item.vod_name),
+          title: String(item.vod_name),
+          cover: resolveCover(item.vod_pic, baseUrl),
+          remarks: item.vod_remarks ? String(item.vod_remarks) : '',
+          typeName: item.type_name ? String(item.type_name) : '',
+          year: item.vod_year ? String(item.vod_year) : '',
+          area: item.vod_area ? String(item.vod_area) : '',
+        }));
 
-    return NextResponse.json({
-      success: true,
-      data: {
+      return {
         items,
         page,
         pagecount: Number(data?.pagecount) || 1,
-      },
+      };
+    };
+
+    let result = await fetchListPage(baseUrl);
+    let categoryFallback = false;
+
+    // 部分源站不支持按一级分类筛选，会返回 200 + 空列表。
+    // 此时回退到不带分类的列表，避免整个源看起来“没有数据”。
+    if (!isSearch && typeId && result.items.length === 0) {
+      const fallbackUrl = new URL(baseUrl);
+      fallbackUrl.searchParams.delete('t');
+      const fallback = await fetchListPage(fallbackUrl);
+      if (fallback.items.length > 0) {
+        result = fallback;
+        categoryFallback = true;
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: { ...result, categoryFallback },
     });
   } catch (error) {
     const errorName = error && typeof error === 'object' && 'name' in error

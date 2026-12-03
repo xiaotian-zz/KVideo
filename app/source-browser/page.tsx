@@ -160,6 +160,7 @@ export default function SourceBrowserPage() {
   }, []);
 
   const loadCategories = useCallback(async (sourceId: string) => {
+    setLoading(true);
     setCategories([]);
     setActiveType('');
     setItems([]);
@@ -196,6 +197,8 @@ export default function SourceBrowserPage() {
     } catch {
       if (categoryRequestId !== categoryRequestIdRef.current) return;
       setCategories([]);
+      setLoading(false);
+      return;
     }
 
     if (categoryRequestId !== categoryRequestIdRef.current) return;
@@ -205,6 +208,8 @@ export default function SourceBrowserPage() {
     setActiveType(firstType);
     if (firstType) {
       await loadItems(sourceId, firstType, 1);
+    } else {
+      setLoading(false);
     }
   }, [loadItems]);
 

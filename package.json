@@ -1,6 +1,6 @@
 {
   "name": "kvideo",
-  "version": "202612022300",
+  "version": "202612032003",
   "private": true,
   "scripts": {
     "dev": "node scripts/next-with-lan-access.mjs dev",

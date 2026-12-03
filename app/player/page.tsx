@@ -464,8 +464,8 @@ function PlayerContent() {
 
           <div className={`grid gap-6 lg:grid-cols-3 lg:items-start ${playerGridClass}`}>
             {/* Video Player Section */}
-            <div className="lg:col-span-2 xl:col-span-1 space-y-6">
-              <div className="sm:mx-0">
+            <div className="lg:col-span-2 xl:col-span-1 min-w-0 space-y-6">
+              <div className="min-w-0 sm:mx-0">
                 <VideoPlayer
                   playUrl={playUrl}
                   videoId={videoId || undefined}

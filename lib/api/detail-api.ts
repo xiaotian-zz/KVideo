@@ -13,7 +13,7 @@ export async function getVideoDetail(
     id: string | number,
     source: VideoSource,
     signal?: AbortSignal,
-    retries: number = 3
+    retries: number = 1
 ): Promise<VideoDetail> {
     const url = new URL(`${source.baseUrl}${source.detailPath}`);
     url.searchParams.set('ac', 'detail');
@@ -28,7 +28,7 @@ export async function getVideoDetail(
                     ...source.headers,
                 },
                 signal,
-            });
+            }, 10000);
 
             if (!res.ok) {
                 throw new Error(`HTTP ${res.status}: ${res.statusText}`);

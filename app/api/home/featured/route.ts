@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
+import { fetchDoubanJson } from '@/lib/server/douban';
 import {
-  buildDoubanDataUrl,
   buildDoubanImageUrl,
-  buildDoubanRequestHeaders,
   getMetadataConfig,
 } from '@/lib/server/metadata-proxy';
 import { fetchShortDramaPage } from '@/lib/server/shortdrama';
@@ -20,62 +19,43 @@ interface FeaturedItem {
   url?: string;
 }
 
-interface DoubanSubject {
-  id?: string | number;
-  title?: string;
-  cover?: string;
-  rate?: string;
-  url?: string;
+interface DoubanRecentHotResponse {
+  items?: Array<{
+    id?: string | number;
+    title?: string;
+    pic?: { normal?: string; large?: string };
+    rating?: { value?: number };
+  }>;
 }
 
 const CACHE_SECONDS = 3600;
 const LIMIT = 12;
-const FETCH_TIMEOUT_MS = 10000;
 
-function timeoutSignal(): AbortSignal {
-  return AbortSignal.timeout(FETCH_TIMEOUT_MS);
-}
-
-async function fetchDoubanSubjects(
-  type: 'movie' | 'tv',
-  tag: string,
+async function fetchDoubanRecentHot(
+  kind: 'movie' | 'tv',
+  category: string,
+  type: string,
   metadata: MetadataConfig
 ): Promise<FeaturedItem[]> {
-  const originalUrl = `https://movie.douban.com/j/search_subjects?type=${type}&tag=${encodeURIComponent(tag)}&sort=recommend&page_limit=${LIMIT}&page_start=0`;
-  const targetUrl = buildDoubanDataUrl(originalUrl, metadata);
-  const headers = buildDoubanRequestHeaders(metadata);
-
-  let response: Response;
+  const originalUrl =
+    `https://m.douban.com/rexxar/api/v2/subject/recent_hot/${kind}?start=0&limit=${LIMIT}` +
+    `&category=${encodeURIComponent(category)}&type=${encodeURIComponent(type)}`;
 
   try {
-    response = await fetch(targetUrl, {
-      headers,
-      signal: timeoutSignal(),
-      next: { revalidate: CACHE_SECONDS },
-    });
+    const data = await fetchDoubanJson<DoubanRecentHotResponse>(originalUrl);
 
-    if (!response.ok && targetUrl !== originalUrl) {
-      response = await fetch(originalUrl, {
-        headers,
-        signal: timeoutSignal(),
-        next: { revalidate: CACHE_SECONDS },
-      });
-    }
-
-    if (!response.ok) return [];
-
-    const data = await response.json();
-    const subjects = Array.isArray(data?.subjects) ? (data.subjects as DoubanSubject[]) : [];
-
-    return subjects
+    return (Array.isArray(data.items) ? data.items : [])
       .filter((item) => item.title)
-      .map((item) => ({
-        id: String(item.id ?? item.title),
-        title: String(item.title),
-        cover: item.cover ? buildDoubanImageUrl(item.cover, metadata) : '',
-        rate: item.rate ? String(item.rate) : undefined,
-        url: item.url ? String(item.url) : undefined,
-      }));
+      .slice(0, LIMIT)
+      .map((item) => {
+        const cover = item.pic?.normal || item.pic?.large || '';
+        return {
+          id: String(item.id ?? item.title),
+          title: String(item.title),
+          cover: cover ? buildDoubanImageUrl(cover, metadata) : '',
+          rate: item.rating?.value ? item.rating.value.toFixed(1) : undefined,
+        };
+      });
   } catch {
     return [];
   }
@@ -89,9 +69,9 @@ export async function GET() {
   const metadata = await getMetadataConfig();
 
   const [hotMovies, hotTvShows, hotVarietyShows, shortDramaResult] = await Promise.all([
-    fetchDoubanSubjects('movie', '热门', metadata),
-    fetchDoubanSubjects('tv', '热门', metadata),
-    fetchDoubanSubjects('tv', '综艺', metadata),
+    fetchDoubanRecentHot('movie', '热门', '全部', metadata),
+    fetchDoubanRecentHot('tv', 'tv', 'tv', metadata),
+    fetchDoubanRecentHot('tv', 'show', 'show', metadata),
     fetchShortDramaPage(),
   ]);
 
