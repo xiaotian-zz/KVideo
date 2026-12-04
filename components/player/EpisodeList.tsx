@@ -691,7 +691,7 @@ export function EpisodeList({
             ref={listRef}
             className={`max-h-[400px] sm:max-h-[600px] overflow-y-auto pr-1 ${
               episodeLayout === 'grid'
-                ? 'grid grid-cols-3 sm:grid-cols-4 gap-2'
+                ? 'grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2'
                 : 'space-y-2'
             }`}
             role="radiogroup"
@@ -722,7 +722,7 @@ export function EpisodeList({
                     className={`
                       rounded-[var(--radius-2xl)] transition-[var(--transition-fluid)] cursor-pointer
                       ${isGrid
-                        ? 'px-2 py-2.5 text-center'
+                        ? 'flex items-center justify-center px-2 py-2.5 text-center'
                         : 'w-full px-3 py-2 sm:px-4 sm:py-3 text-left'
                       }
                       ${isCurrentEpisode
@@ -732,8 +732,8 @@ export function EpisodeList({
                       focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2
                     `}
                   >
-                    <div className={`flex items-center ${isGrid ? 'justify-center gap-1' : 'justify-between'}`}>
-                      <span className={`font-medium ${isGrid ? 'text-xs sm:text-sm truncate' : 'text-sm sm:text-base'}`}>
+                    <div className={`flex min-w-0 items-center ${isGrid ? 'justify-center gap-1' : 'justify-between'}`}>
+                      <span className={`font-medium ${isGrid ? 'min-w-0 break-words text-xs leading-snug sm:text-sm' : 'text-sm sm:text-base'}`}>
                         {episode.name || `第 ${originalIndex + 1} 集`}
                       </span>
                       {isCurrentEpisode && !isGrid && (

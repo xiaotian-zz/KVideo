@@ -13,20 +13,26 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    /* The inline player is 16:9; fullscreen must not inherit that ratio. */
+    aspect-ratio: auto !important;
     --kvideo-web-scale: 1;
 }
 
 .kvideo-container.is-web-fullscreen .kvideo-web-fullscreen-stage {
     position: relative !important;
-    width: min(calc(var(--kvideo-stage-viewport-width, var(--kvideo-viewport-width, 100vw)) * var(--kvideo-web-scale)), calc(var(--kvideo-stage-viewport-height, var(--kvideo-viewport-height, 100vh)) * var(--kvideo-web-scale) * 16 / 9)) !important;
-    height: min(calc(var(--kvideo-stage-viewport-height, var(--kvideo-viewport-height, 100vh)) * var(--kvideo-web-scale)), calc(var(--kvideo-stage-viewport-width, var(--kvideo-viewport-width, 100vw)) * var(--kvideo-web-scale) * 9 / 16)) !important;
+    /* Match LunaTV: the player fills the whole viewport (no 16:9 stage),
+       so the video is letterboxed by object-fit and the control bar sits
+       at the bottom edge of the screen instead of the bottom of a 16:9 box. */
+    width: calc(var(--kvideo-stage-viewport-width, var(--kvideo-viewport-width, 100vw)) * var(--kvideo-web-scale)) !important;
+    height: calc(var(--kvideo-stage-viewport-height, var(--kvideo-viewport-height, 100vh)) * var(--kvideo-web-scale)) !important;
     max-width: var(--kvideo-stage-viewport-width, var(--kvideo-viewport-width, 100vw)) !important;
     max-height: var(--kvideo-stage-viewport-height, var(--kvideo-viewport-height, 100vh)) !important;
 }
 
-/* Ensure video takes up full space in web fullscreen */
+/* Ensure video keeps its aspect ratio (letterbox) and fills the fullscreen stage */
 .kvideo-container.is-web-fullscreen video {
     width: 100% !important;
     height: 100% !important;
+    object-fit: contain !important;
     border-radius: 0 !important;
 }
