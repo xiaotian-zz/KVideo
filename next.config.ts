@@ -21,6 +21,23 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
 
+  // 自托管时 nginx/CDN 可能按 Next 默认的 s-maxage=31536000 缓存 HTML，
+  // 发版后旧 HTML 会引用已删除的旧哈希静态资源。这里只对页面路由禁用长缓存，
+  // 静态资源（/_next/static）和 API 不受影响。
+  async headers() {
+    return [
+      {
+        source: '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|woff|woff2|ttf|otf|mp4|webm)$).*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-cache, no-store, max-age=0, must-revalidate',
+          },
+        ],
+      },
+    ];
+  },
+
   images: {
     remotePatterns: [
       // Douban images
